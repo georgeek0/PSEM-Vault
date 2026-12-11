@@ -105,6 +105,36 @@ textarea.inp{min-height:84px;resize:vertical}
 body.busy #loadbar{width:85%;transition:width 6s cubic-bezier(.1,.7,.3,1)}body.busy{cursor:progress}
 @keyframes pulse{to{transform:scale(1.08);opacity:.75}}
 </style>
+<style>
+/* ===== motion ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}}
+@keyframes grow{from{width:0}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-100%)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}}
+#app.anim>*{animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) backwards}
+#app.anim>:nth-child(3){animation-delay:.05s}#app.anim>:nth-child(4){animation-delay:.1s}#app.anim>:nth-child(5){animation-delay:.15s}#app.anim>:nth-child(6){animation-delay:.2s}#app.anim>:nth-child(n+7){animation-delay:.25s}
+#app.anim .stats>*,#app.anim .grid>*,#app.anim .grid2>*,#app.anim #olist>*{animation:fadeUp .55s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+#app.anim .hero img{animation:popIn .7s cubic-bezier(.2,.8,.2,1) backwards .1s}
+#app.anim .lg>*{animation:fadeUp .6s cubic-bezier(.2,.7,.2,1) backwards}
+#app.anim .lg>:nth-child(2){animation-delay:.08s}#app.anim .lg>:nth-child(3){animation-delay:.14s}#app.anim .lg>:nth-child(4){animation-delay:.2s}#app.anim .lg>:nth-child(5){animation-delay:.28s}
+.hdr{animation:slideDown .5s cubic-bezier(.2,.7,.2,1)}
+.bnav{animation:slideUp .5s cubic-bezier(.2,.7,.2,1)}
+#modal.open{animation:fadeIn .22s ease}
+.sheet{animation:up .3s cubic-bezier(.2,.8,.2,1)!important}
+.bar i{animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards .2s}
+.btn,.chip,.ibtn,.tnav a,.bnav a,.atabs a{transition:transform .15s ease,box-shadow .2s ease,background .2s ease,opacity .2s ease,color .2s ease}
+.btn:active,.chip:active,.ibtn:active{transform:scale(.96)}
+.pc,.bc{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+.pc:hover,.bc:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(60,0,25,.28)}
+.pc:active,.bc:active{transform:scale(.98)}
+#toast{transform:translate(-50%,14px);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
+#toast.show{transform:translate(-50%,0)}
+.cnt{animation:popIn .35s cubic-bezier(.3,1.6,.5,1)}
+.pk{display:inline-flex;align-items:center;gap:6px;margin-top:12px!important;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 <div id="modal"></div>
 <div id="toast"></div>
 <div id="loadbar"></div>
@@ -142,7 +172,8 @@ back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
 cap:'<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
 mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
-arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'
 };
 const ic=(n,s)=>`<svg class="ico" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]}</svg>`;
 const LOGO=(s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d8"/><stop offset="1" stop-color="#c2416f"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0285a"/><stop offset="1" stop-color="#6d0f2f"/></linearGradient></defs><path d="M32 4 56 24 32 30 8 24Z" fill="url(#ga)"/><path d="M8 24 32 30 32 60Z" fill="url(#gb)"/><path d="M56 24 32 30 32 60Z" fill="#8e1a44"/><path d="M32 4 44 24 32 30 20 24Z" fill="#fde3ec" opacity=".55"/></svg>`;
@@ -154,7 +185,7 @@ const STATUSES=['Pending','Confirmed','Preparing','Ready','Completed','Cancelled
 const SCOL={Pending:['#fff1d6','#a5620b'],Confirmed:['#dfeafe','#2453b8'],Preparing:['#efe3fb','#7a33c4'],Ready:['#d9f5e6','#137a45'],Completed:['#f6e3e9','#7d1029'],Cancelled:['#eee','#666']};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
 const now=()=>new Date().toISOString();
-const DEFAULT_SETTINGS={name:'PSEM-BUSC Vault',ay:'AY 2026-2027',tagline:'Official merchandise · Mix & Match bundles · Pickup at BU campus',pickup:'Mining Engineering Department, BU campus',gcashName:'',gcashNumber:'',footer:'PSEM-BUSC · Philippine Society of Mining Engineers — Bicol University Student Chapter',about:'PSEM Vault is the official merch shop of the Philippine Society of Mining Engineers – Bicol University Student Chapter. Order online, pay by cash or GCash, and pick up your items on campus.',contact:''};
+const DEFAULT_SETTINGS={name:'PSEM-BUSC Vault',ay:'AY 2026-2027',tagline:'Official merchandise · Mix & Match bundles',pickup:'Mining Engineering Department, BU campus',gcashName:'',gcashNumber:'',footer:'PSEM-BUSC · Philippine Society of Mining Engineers — Bicol University Student Chapter',about:'PSEM Vault is the official merch shop of the Philippine Society of Mining Engineers – Bicol University Student Chapter. Order online, pay by cash or GCash, and pick up your items on campus.',contact:''};
 let sb=null,AUTH=null,storageOK=true,BUSY=false;
 let S={settings:{...DEFAULT_SETTINGS},products:[],bundles:[],orders:[],users:[],messages:[],me:null,session:null,carts:{}};
 try{S.carts=JSON.parse(localStorage.getItem('psemvault:carts')||'{}')||{}}catch(e){S.carts={}}
@@ -202,11 +233,14 @@ const ui={q:'',cat:'All',atab:'orders',ofilter:'All',oq:'',bundle:null,formImg:u
 
 /* ================= RENDER ================= */
 const route=()=>(location.hash.slice(1)||'shop');
+let lastKey=null;
+let animT;function setAnim(app,key){if(key!==lastKey){app.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>app.classList.remove('anim'),1600)}lastKey=key}
+function stagger(){document.querySelectorAll('#app .stats,#app .grid,#app .grid2,#app #olist').forEach(c=>{[...c.children].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)))})}
 function render(){
   const u=me(),app=document.getElementById('app'),H=document.getElementById('hdr'),B=document.getElementById('bnav');
   if(ui.booting){H.hidden=true;B.hidden=true;app.innerHTML=`<div style="min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px"><img src="${ICO}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;animation:pulse 1.2s ease-in-out infinite alternate"><p style="color:#fff;text-shadow:0 1px 3px rgba(80,0,20,.5)">Opening the Vault…</p></div>`;return}
-  if(!AUTH||!u&&ui.fatal){H.hidden=true;B.hidden=true;app.innerHTML=vLogin();window.scrollTo(0,0);return}
-  if(!u){H.hidden=true;B.hidden=true;app.innerHTML=vSetup();return}
+  if(!AUTH||!u&&ui.fatal){H.hidden=true;B.hidden=true;setAnim(app,'login');app.innerHTML=vLogin();window.scrollTo(0,0);return}
+  if(!u){H.hidden=true;B.hidden=true;setAnim(app,'setup');app.innerHTML=vSetup();return}
   let r=route();if(r==='admin'&&!isAdmin())r='shop';
   const n=cartCount(),cb=n?`<span class="cnt">${n}</span>`:'';
   const items=[['shop','Shop','grid'],['cart','Cart','cart'],['orders','Orders','box'],['dashboard','Me','user']];
@@ -216,9 +250,11 @@ function render(){
    <nav class="tnav">${items.map(([k,l,i])=>`<a class="${r===k?'on':''}" data-act="go" data-to="${k}">${ic(i)}${k==='dashboard'?'Dashboard':l}${k==='cart'?cb:''}</a>`).join('')}<a data-act="logout" title="Sign out">${ic('out')}</a></nav></div>`;
   B.innerHTML=items.map(([k,l,i])=>`<a class="${r===k?'on':''}" data-act="go" data-to="${k}">${ic(i,22)}${l}${k==='cart'?cb:''}</a>`).join('');
   const V={shop:vShop,cart:vCart,orders:vOrders,dashboard:vDash,profile:vProfile,admin:vAdmin,about:vAbout,contact:vContact}[r]||vShop;
+  setAnim(app,r+(r==='admin'?ui.atab:''));
   app.innerHTML=V();
   if(r==='shop')renderGrid();
   if(r==='admin'&&ui.atab==='orders')renderOList();
+  stagger();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
@@ -253,7 +289,7 @@ function vShop(){
   .bc{overflow:hidden;cursor:pointer}.bc .top{height:170px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 50% 50%,rgba(255,235,245,.7),transparent 42%),linear-gradient(150deg,#d4112f,#e2457a 50%,#1f8a5b)}.bc .tag{position:absolute;top:12px;left:12px;background:#fff;color:var(--m);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}.bc .bd{padding:16px 18px}.bc h3{color:var(--m);font-size:20px}.price-pill{background:linear-gradient(90deg,#c4123a,#e2457a);color:#fff;font-weight:700;padding:8px 16px;border-radius:999px;font-size:17px;box-shadow:0 4px 12px rgba(120,10,50,.3)}
   .pc{overflow:hidden;cursor:pointer;display:flex;flex-direction:column}.pc .im{aspect-ratio:1;width:100%}.pc .bd{padding:12px 14px 14px}.pc .nm{font-weight:500;line-height:1.3;margin-bottom:8px}.pc .pr{font-family:Cinzel,serif;color:var(--m);font-size:21px;margin-top:8px;font-weight:700}
   .sbar{display:flex;gap:10px;align-items:center;margin-top:26px;flex-wrap:wrap}.sbox{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:0 16px;color:var(--mut)}.sbox input{border:0;outline:0;padding:13px 0;width:100%;background:none;font-size:15.5px}</style>
-  <section class="hero"><img src="${EMB}" alt="PSEM-BUSC logo"><h1 class="silver">${esc(s.name)}</h1><p>${esc(s.tagline)}</p></section>
+  <section class="hero"><img src="${EMB}" alt="PSEM-BUSC logo"><h1 class="silver">${esc(s.name)}</h1><p>${esc(s.tagline)}</p><p class="pk">${ic('pin',17)} Pickup: ${esc(s.pickup)}</p></section>
   ${bs.length?`<div class="sec-h">${ic('gem')} Mix &amp; Match Bundles</div><div class="grid2">${bs.map(b=>`<div class="card bc" data-act="openBundle" data-id="${b.id}"><div class="top"><span class="tag">MIX &amp; MATCH</span>${ic('gem',64)}</div><div class="bd"><h3>${esc(b.name)}</h3><p class="mut" style="margin:8px 0">${esc(b.desc)}</p><p class="mut" style="margin:0 0 12px">Pick any <b style="color:var(--m)">${b.pick}</b> items</p><div class="row"><span class="price-pill">${money(b.price)}</span><span class="sp"></span><b style="color:var(--m)">Choose →</b></div></div></div>`).join('')}</div>`:''}
   <div class="sbar"><label class="sbox">${ic('search')}<input id="q" placeholder="Search merch..." value="${esc(ui.q)}" autocomplete="off"></label>
    <div class="chips">${['All',...cs].map(c=>`<button class="chip ${ui.cat===c?'on':''}" data-act="setCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
@@ -323,7 +359,7 @@ function vCart(){
 /* ---------- ORDERS ---------- */
 function orderCard(o,act='openOrder'){
   const ims=o.items.slice(0,4).map(it=>it.type==='bundle'?`<div class="thumb" style="background:linear-gradient(150deg,#d4112f,#1f8a5b);color:#fff;width:46px;height:46px">${ic('gem',18)}</div>`:imgSrc(prod(it.pid)?.img)?`<img class="thumb" style="width:46px;height:46px" src="${prod(it.pid).img}" alt="">`:`<div class="thumb" style="width:46px;height:46px">${ic('box',18)}</div>`).join('');
-  return `<div class="card" style="padding:16px 18px;margin-bottom:12px;cursor:pointer" data-act="${act}" data-id="${o.id}"><div class="row"><span class="code">${o.id}</span><span class="sp"></span>${sBadge(o.status)}</div><div class="row" style="gap:6px;margin:12px 0">${ims}</div><div class="row"><span class="mut">${fdate(o.createdAt)}</span><span class="sp"></span><b style="color:var(--m);font-size:17px">${money(o.total)}</b>${ic('arrow',16)}</div></div>`;
+  return `<div class="card" style="padding:16px 18px;margin-bottom:12px;cursor:pointer" data-act="${act}" data-id="${o.id}"><div class="row"><span class="code">${o.id}</span><span class="sp"></span>${sBadge(o.status)}</div><div class="row" style="gap:6px;margin:12px 0">${ims}</div><div class="row"><span class="mut">${fdate(o.createdAt)}</span><span class="sp"></span><b style="color:var(--m);font-size:17px">${money(o.total)}</b>${ic('arrow',16)}</div>${o.status==='Pending'?`<button class="btn danger sm block" style="margin-top:12px" data-act="cancelOrder" data-id="${o.id}">${ic('x',16)} Cancel order</button>`:''}</div>`;
 }
 function vOrders(){
   const os=S.orders.filter(o=>o.userId===S.session).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
@@ -340,6 +376,7 @@ function orderDetail(o,admin){
   <p style="margin:0 0 6px"><b>Pickup:</b> ${esc(S.settings.pickup)}</p>
   ${o.notes?`<p style="margin:0 0 6px"><b>Notes:</b> ${esc(o.notes)}</p>`:''}
   ${!admin&&o.status==='Pending'?`<button class="btn danger block" style="margin-top:14px" data-act="cancelOrder" data-id="${o.id}">Cancel order</button>`:''}
+  ${!admin&&['Confirmed','Preparing','Ready'].includes(o.status)?`<p class="mut" style="font-size:13.5px;margin:14px 0 0">This order is already being processed. To cancel it, please message an officer through the Contact page.</p>`:''}
   ${admin?`<div class="row" style="margin-top:14px"><select class="inp" data-change="setStatus" data-id="${o.id}" style="flex:1">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn ${o.paid?'ghost':''} sm" data-act="togglePaid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button></div>`:''}`;
 }
 
@@ -381,6 +418,7 @@ function stats(){const live=S.orders.filter(o=>o.status!=='Cancelled');return{to
 const stat=(l,v,i)=>`<div class="card stat"><small>${ic(i,18)}${l}</small><b>${v}</b></div>`;
 function aOrders(){const s=stats();return `<div class="ah"><div class="sp"><h1>Orders Dashboard</h1><p>Manage incoming orders and update status.</p></div><button class="btn ghost sm" data-act="refresh">Refresh</button></div>
   <div class="stats">${stat('Total Orders',s.total,'box')}${stat('Total Revenue',money(s.rev),'wallet')}${stat('Pending',s.pending,'trend')}${stat('Completed',s.done,'check')}</div>
+  <div class="card" style="padding:14px 16px;margin-bottom:14px"><form data-form="pickup"><label class="field" style="margin-bottom:10px"><span class="row" style="gap:6px">${ic('pin',17)} Pickup location / schedule</span><input class="inp" name="pickup" maxlength="160" value="${esc(S.settings.pickup)}" placeholder="e.g. Mining Dept. Room 204, weekdays 1–5 PM"></label><button class="btn sm">Update pickup location</button><small class="mut" style="display:block;margin-top:8px"></small></form></div>
   <div class="row" style="flex-wrap:wrap;margin-bottom:14px"><input class="inp" id="oq" placeholder="Search order no. or buyer..." value="${esc(ui.oq)}" style="flex:1 1 240px" autocomplete="off"><div class="chips" style="flex:1 1 100%">${['All',...STATUSES].map(c=>`<button class="chip ${ui.ofilter===c?'on':''}" data-act="ofilter" data-c="${c}">${c}</button>`).join('')}</div></div><div id="olist"></div>`}
 function renderOList(){
   const el=document.getElementById('olist');if(!el)return;const q=ui.oq.trim().toLowerCase();
@@ -468,7 +506,7 @@ const A={
  rmLine:el=>{cart().splice(+el.dataset.i,1);save();render()},
  payToggle:()=>setTimeout(()=>{const g=document.getElementById('gc');if(g)g.hidden=document.querySelector('input[name=pay]:checked')?.value!=='GCash'}),
  openOrder:el=>{const o=S.orders.find(x=>x.id===el.dataset.id);o&&openModal(orderDetail(o,false))},
- cancelOrder:el=>{const id=el.dataset.id;ask('Cancel this order? Items go back to stock.',()=>run(async()=>{chk(await sb.rpc('cancel_my_order',{p_id:id}));await loadPublic();await loadPrivate();render()},'Order cancelled'),'Cancel order')},
+ cancelOrder:el=>{const id=el.dataset.id;closeModal();ask('Cancel this order? The items go back to stock and this can’t be undone.',()=>run(async()=>{chk(await sb.rpc('cancel_my_order',{p_id:id}));await loadPublic();await loadPrivate();render()},'Order cancelled'),'Yes, cancel it')},
  atab:el=>{ui.atab=el.dataset.t;render()},
  ofilter:el=>{ui.ofilter=el.dataset.c;document.querySelectorAll('[data-act=ofilter]').forEach(b=>b.classList.toggle('on',b.dataset.c===ui.ofilter));renderOList()},
  aOrder:el=>{const o=S.orders.find(x=>x.id===el.dataset.id);o&&openModal(orderDetail(o,true))},
@@ -502,6 +540,7 @@ const F={
   const id=ui.editId;run(async()=>{chk(id?await sb.from('products').update(d).eq('id',id):await sb.from('products').insert(d));await loadPublic();closeModal();render()},'Product saved')},
  bundle:fd=>{const d={name:fd.get('name').trim(),price:Math.max(0,+fd.get('price')||0),pick:Math.max(1,Math.min(10,Math.floor(+fd.get('pick')||1))),description:fd.get('desc').trim(),cats:fd.getAll('cats'),active:!!fd.get('active')};
   const id=ui.editId;run(async()=>{chk(id?await sb.from('bundles').update(d).eq('id',id):await sb.from('bundles').insert(d));await loadPublic();closeModal();render()},'Bundle saved')},
+ pickup:fd=>{const d={...S.settings,pickup:fd.get('pickup').trim()};run(async()=>{chk(await sb.from('settings').update({data:d}).eq('id',1));await loadPublic();render()},'Pickup location updated')},
  settings:fd=>{const d={...S.settings};for(const k in DEFAULT_SETTINGS)if(fd.has(k))d[k]=fd.get(k).trim();run(async()=>{chk(await sb.from('settings').update({data:d}).eq('id',1));await loadPublic();render()},'Settings saved')},
  contact:fd=>{const u=me();run(async()=>{chk(await sb.from('messages').insert({user_id:u.id,name:u.name,email:u.email,course:u.course,block:u.block,subject:fd.get('subject').trim(),body:fd.get('body').trim()}));location.hash='shop'},'Message sent to the officers')}
 };
