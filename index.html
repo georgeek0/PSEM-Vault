@@ -136,6 +136,9 @@ body.busy #loadbar{width:85%;transition:width 6s cubic-bezier(.1,.7,.3,1)}body.b
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
+.hero img.cl{-webkit-mask-image:none;mask-image:none;max-width:210px;border-radius:50%;aspect-ratio:1;object-fit:contain}
+.bell{display:flex;align-items:center;position:relative;color:#fff;padding:9px;border-radius:999px;cursor:pointer}.bell:hover{background:rgba(255,255,255,.12)}.bell .cnt{position:absolute;top:2px;right:0;margin:0}
+@media (max-width:760px){.bell{margin-left:auto}}
 .sws{display:flex;gap:10px;flex-wrap:wrap}.sws label{cursor:pointer;position:relative}.sws input{position:absolute;opacity:0;pointer-events:none}
 .sws .sw{display:block;width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cdb9c1;transition:transform .15s,box-shadow .15s}
 .sws input:checked+.sw{box-shadow:0 0 0 3px var(--m);transform:scale(1.08)}
@@ -151,6 +154,6 @@ body.busy #loadbar{width:85%;transition:width 6s cubic-bezier(.1,.7,.3,1)}body.b
 <div id="loadbar"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
